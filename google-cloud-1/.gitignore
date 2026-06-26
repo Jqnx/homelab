@@ -1,0 +1,18 @@
+# Local variable overrides
+terraform.tfvars
+*.auto.tfvars
+
+# Terraform state
+*.tfstate
+*.tfstate.backup
+.terraform.tfstate.lock.info
+
+# Terraform working directory
+.terraform/
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Sensitive credential files
+*.json
