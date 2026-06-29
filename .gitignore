@@ -16,3 +16,6 @@ crash.*.log
 
 # Sensitive credential files
 *.json
+
+# Environment Variables
+.env
