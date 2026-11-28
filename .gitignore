@@ -19,3 +19,6 @@ crash.*.log
 
 # Environment Variables
 .env
+
+# Ansible: Galaxy roles are installed from requirements.yml, not committed
+ansible/roles/geerlingguy.*/
