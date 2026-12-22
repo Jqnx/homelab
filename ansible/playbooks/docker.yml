@@ -1,0 +1,20 @@
+---
+# Installs Docker Engine from Docker's official apt repository via the pinned
+# geerlingguy.docker role (see requirements.yml).
+# Proxmox hosts are deliberately not targeted.
+- name: Docker on homelab and cloud VMs
+  hosts: homelab:cloud
+  become: true
+  roles:
+    - geerlingguy.docker
+
+  tasks:
+    # /etc/environment is read by PAM, so it applies to all login sessions.
+    # systemd services and containers do not inherit it.
+    - name: Set system-wide DDN environment variable
+      ansible.builtin.lineinfile:
+        path: /etc/environment
+        regexp: '^DDN='
+        line: DDN=vanlook.dev
+        create: true
+        mode: "0644"

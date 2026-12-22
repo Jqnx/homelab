@@ -1,0 +1,6 @@
+---
+# Install with: ansible-galaxy role install -r requirements.yml
+# Bump deliberately: read the upstream diff between tags before changing.
+roles:
+  - name: geerlingguy.docker
+    version: 8.0.1

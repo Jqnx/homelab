@@ -1,0 +1,40 @@
+---
+# Updates every inventory host. All current hosts are Debian-family (Debian,
+# Ubuntu, Proxmox). Reboots are opt-in: -e update_reboot=true
+- name: Update all systems
+  hosts: all
+  become: true
+  vars:
+    update_reboot: false
+    update_reboot_timeout: 900
+  tasks:
+    - name: Verify the host is Debian-family
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['os_family'] == 'Debian'
+        fail_msg: "{{ inventory_hostname }} is not Debian-family; extend this playbook first."
+
+    - name: Upgrade installed packages
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+        autoremove: true
+        autoclean: true
+
+    - name: Check whether a reboot is pending
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: update_reboot_required
+
+    - name: Report pending reboot
+      ansible.builtin.debug:
+        msg: "Reboot required on {{ inventory_hostname }}"
+      when: update_reboot_required.stat.exists
+
+    - name: Reboot when required
+      ansible.builtin.reboot:
+        msg: Reboot triggered by the update playbook
+        reboot_timeout: "{{ update_reboot_timeout }}"
+      when:
+        - update_reboot | bool
+        - update_reboot_required.stat.exists

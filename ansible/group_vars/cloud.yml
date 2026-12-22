@@ -1,0 +1,4 @@
+---
+# Cloud VMs log in as ubuntu; give it docker access.
+docker_users:
+  - ubuntu

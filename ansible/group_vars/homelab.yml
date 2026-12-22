@@ -1,0 +1,4 @@
+---
+# jan logs in everywhere in the homelab group; give it docker access.
+docker_users:
+  - jan

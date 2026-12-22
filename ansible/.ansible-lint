@@ -1,0 +1,4 @@
+---
+# Third-party Galaxy roles are installed at runtime; lint our own code only.
+exclude_paths:
+  - roles/geerlingguy.*/
