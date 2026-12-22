@@ -80,7 +80,7 @@ Run from `ansible/` (`ansible.cfg` points at `inventory.yml`, roles in `roles/`)
 ## Conventions
 
 - Compose services generally use `restart: unless-stopped`, `TZ=Europe/Brussels` (or explicit UTC), and `networks: [proxy]` where applicable. Traefik routing is defined with container labels; `.home.${DDN}` is LAN-only.
-- Keep `.env.example` in sync with required variables; comments in this repo are a mix of English and Dutch, so don't rewrite unrelated comments just for language.
+- Keep `.env.example` in sync with required variables; all repo comments and docs are in English.
 - Pterodactyl node order matters: start `docker-proxy` first (creates the external `socket` network), then `traefik-kop`, then `wings`. Wings uses the socket proxy via `DOCKER_HOST=tcp://dockerproxy:2375`.
 - Portainer runs on `omoikane` (server) and `dionysus` (agent), but stack files are currently edited manually on hosts/scp; migrate toward git where practical.
 - `pterodactyl-node-1/old/` is archival only.
