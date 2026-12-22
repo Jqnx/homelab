@@ -5,14 +5,14 @@ storage:
 endpoints:
   - name: authentik
     group: auth
-    url: https://auth.vanlook.dev
+    url: https://auth.vanlook.dev/-/health/live/
     interval: 1m
     conditions:
       - "[STATUS] == 200"
 
   - name: ntfy
     group: notifications
-    url: https://ntfy.vanlook.dev
+    url: https://ntfy.vanlook.dev/v1/health
     interval: 1m
     conditions:
       - "[STATUS] == 200"
