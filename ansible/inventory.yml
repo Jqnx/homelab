@@ -1,0 +1,39 @@
+---
+# Derived from ~/.ssh/config (2026-11-28).
+# Connection details are explicit so the inventory is self-contained; the
+# SSH identity (id_rsa for everything except pve*) still comes from
+# ~/.ssh/config.
+all:
+  children:
+    proxmox:
+      vars:
+        ansible_user: root
+      hosts:
+        pve1:
+          ansible_host: 192.168.50.2
+        pve2:
+          ansible_host: 192.168.50.40
+
+    homelab:
+      vars:
+        ansible_user: jan
+      hosts:
+        omoikane:
+          ansible_host: 192.168.50.3
+        dionysus:
+          ansible_host: 192.168.50.5
+        aphrodite:
+          ansible_host: 192.168.50.7
+        apollo:
+          ansible_host: 192.168.50.21
+        pnode1:
+          ansible_host: 192.168.50.22
+
+    cloud:
+      vars:
+        ansible_user: ubuntu
+      hosts:
+        oracle:
+          ansible_host: 141.144.207.253
+        oracle-cloud-1:
+          ansible_host: 141.148.233.201
