@@ -1,0 +1,35 @@
+name: shoka
+
+services:
+  shoka:
+    image: ghcr.io/jqnx/shoka:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      ORIGIN: https://shoka.home.${DDN}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      PUID: "1000"
+      PGID: "1000"
+      TZ: UTC
+    volumes:
+      - shoka-data:/app/data
+      - shoka-cache:/cache
+      - /mnt/voice:/library
+    networks:
+      - proxy
+    labels:
+      # default traefik labels
+      - traefik.enable=true
+      - traefik.http.services.shoka.loadbalancer.server.port=3000
+      - traefik.http.routers.shoka.entrypoints=https
+      - traefik.http.routers.shoka.rule=Host(`shoka.home.${DDN}`)
+      - traefik.http.routers.shoka.middlewares=authelia@file
+
+volumes:
+  shoka-data:
+  shoka-cache:
+
+networks:
+  proxy:
+    external: true
