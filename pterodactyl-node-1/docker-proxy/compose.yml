@@ -1,0 +1,42 @@
+services:
+  dockerproxy:
+    image: ghcr.io/tecnativa/docker-socket-proxy:latest
+    container_name: dockerproxy
+    restart: unless-stopped
+    environment:
+      - CONTAINERS=1 # create/inspect/exec/attach to gameserver containers
+      - IMAGES=1 # pull + inspect the gameserver images
+      - NETWORKS=1 # attach gameservers to the wings0 bridge
+      - VOLUMES=1 # volume bookkeeping for gameservers
+      - EXEC=1 # `docker exec` (installer output, console commands)
+      - EVENTS=1 # container state events Wings subscribes to
+      - INFO=1 # /info
+      - VERSION=1 # /version — Wings negotiates the API version at startup
+      - PING=1 # /_ping, used by the healthcheck below
+      - POST=1 # Wings has to write; read-only is not an option here
+      - ALLOW_START=1
+      - ALLOW_STOP=1
+      - ALLOW_RESTARTS=1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - socket
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - traefik.enable=false
+    healthcheck:
+      test:
+        ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2375/_ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  socket:
+    name: socket
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: "172.22.0.0/16"

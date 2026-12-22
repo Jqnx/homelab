@@ -1,0 +1,28 @@
+services:
+  traefik-kop:
+    image: ghcr.io/jittering/traefik-kop:latest
+    container_name: traefik-kop
+    restart: unless-stopped
+    environment:
+      # Unique per node: this is the key namespace in Redis.
+      - KOP_HOSTNAME=${KOP_HOSTNAME}
+      # Address Traefik (on the panel node) must dial to reach services here.
+      - BIND_IP=${BIND_IP}
+      - REDIS_ADDR=${REDIS_ADDR}
+      # Docker API through the socket proxy rather than the socket file.
+      - DOCKER_HOST=tcp://dockerproxy:2375
+      # Wing's labels change rarely; 15s keeps Redis fresh without hammering the API.
+      - KOP_POLL_INTERVAL=15
+    networks:
+      - socket
+      - proxy
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - traefik.enable=false
+
+networks:
+  socket:
+    external: true
+  proxy:
+    external: true
