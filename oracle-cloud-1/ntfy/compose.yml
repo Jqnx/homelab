@@ -1,0 +1,33 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.4
+    container_name: ntfy
+    command: serve
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Brussels
+      NTFY_BASE_URL: https://ntfy.${DDN:?set DDN}
+      NTFY_LISTEN_HTTP: ":80"
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_AUTH_FILE: /var/lib/ntfy/auth.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_ENABLE_LOGIN: "true"
+      NTFY_ATTACHMENT_CACHE_DIR: /var/lib/ntfy/attachments
+    volumes:
+      - ntfy-data:/var/lib/ntfy
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.ntfy.loadbalancer.server.port=80
+      - traefik.http.routers.ntfy.entrypoints=https
+      - "traefik.http.routers.ntfy.rule=Host(`ntfy.${DDN:?set DDN}`)"
+      - traefik.http.routers.ntfy.tls=true
+
+volumes:
+  ntfy-data:
+
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,18 @@
+storage:
+  type: sqlite
+  path: /data/data.db
+
+endpoints:
+  - name: authentik
+    group: auth
+    url: https://auth.vanlook.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: ntfy
+    group: notifications
+    url: https://ntfy.vanlook.dev
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"

@@ -16,7 +16,7 @@ Guidance for AI agents working in this repository. This is infrastructure/config
 ```
 ansible/                 inventory, group vars, playbooks, pinned roles
 <host>/<stack>/          Docker Compose stack (compose.yml + .env.example)
-oracle-cloud-1/          Terraform for the remote Oracle Cloud VM
+oracle-cloud-1/          Terraform and compose stacks for the remote Oracle Cloud VM
 ```
 
 Current in-repo compose stacks:
@@ -24,6 +24,11 @@ Current in-repo compose stacks:
 - `apollo/pterodactyl-panel`
 - `apollo/shoka`
 - `dionysus/kikoeru`
+- `oracle-cloud-1/authentik`
+- `oracle-cloud-1/docker-proxy`
+- `oracle-cloud-1/gatus`
+- `oracle-cloud-1/ntfy`
+- `oracle-cloud-1/traefik`
 - `pterodactyl-node-1/docker-proxy`
 - `pterodactyl-node-1/traefik-kop`
 - `pterodactyl-node-1/wings`
@@ -44,7 +49,7 @@ Many running stacks are still maintained directly on the hosts (not yet in git).
 | `apollo` (192.168.50.21)           | `homelab` | `jan`    | shoka, Pterodactyl panel, traefik-kop, socket-proxy                                                                                                                                                                                                              |
 | `pnode1` (192.168.50.22)           | `homelab` | `jan`    | Pterodactyl Wings, traefik-kop, socket-proxy                                                                                                                                                                                                                     |
 | `oracle` (141.144.207.253)         | `cloud`   | `ubuntu` | Old cloud VM; being replaced by `oracle-cloud-1`                                                                                                                                                                                                                 |
-| `oracle-cloud-1` (141.148.233.201) | `cloud`   | `ubuntu` | Remote point for the homelab. Currently only Docker is installed. **Tentative/planned:** Authentik (replacing Authelia), Traefik, ntfy or Gotify, Gatus or Uptime-Kuma.                                                                                          |
+| `oracle-cloud-1` (141.148.233.201) | `cloud`   | `ubuntu` | Remote point for the homelab. Docker is installed; Authentik, ntfy, Gatus, Traefik, and docker-proxy stacks are in the repo but not yet deployed.                                                                                                              |
 
 ## Networking, DNS, and auth
 
@@ -54,7 +59,7 @@ Many running stacks are still maintained directly on the hosts (not yet in git).
 - Traefik currently runs on `omoikane` (Redis at `192.168.50.3:6379`). Non-`omoikane` hosts publish Traefik labels via `traefik-kop`; `apollo/pterodactyl-panel`, `dionysus`, `aphrodite`, and `pnode1` use this pattern.
 - Forward auth is currently `authelia@file` in Traefik labels. `oracle-cloud-1` is intended to take over auth with Authentik; update labels/docs when that migration happens.
 - Planned remote access: services on `oracle-cloud-1` will be publicly reachable through Traefik + port forwarding; SSH to the VM will go through Tailscale.
-- Remote Docker hosts use a restricted Docker socket proxy instead of bind-mounting `/var/run/docker.sock` into application containers.
+- Remote Docker hosts use a restricted Docker socket proxy instead of bind-mounting `/var/run/docker.sock` into application containers. On `oracle-cloud-1`, Traefik and Authentik's worker use `DOCKER_HOST=tcp://socket-proxy:2375` over the `socket` network.
 
 ## Ansible
 
@@ -75,7 +80,7 @@ Run from `ansible/` (`ansible.cfg` points at `inventory.yml`, roles in `roles/`)
 - Provider credentials come from `~/.oci/config` or `OCI_*` environment variables. Required Terraform vars: `tenancy_ocid`, `ssh_public_key`; optional `compartment_ocid` and overrides live in `terraform.tfvars` (gitignored).
 - State is local to the directory (gitignored). Never commit state, plans, or `terraform.tfvars`.
 - OCI free-tier constraints to respect: 2 OCPU / 12 GB A1 total, 200 GB block storage, 10 TB/month egress, home region only, and Oracle can reclaim idle instances. Avoid resizing past free limits or replacing the VM without being asked.
-- The VM currently has Docker installed; its auth/uptime/notifications stack is not deployed yet.
+- The VM currently has Docker installed; the Authentik, ntfy, and Gatus stacks are defined in the repo but not deployed yet.
 
 ## Conventions
 
@@ -85,6 +90,7 @@ Run from `ansible/` (`ansible.cfg` points at `inventory.yml`, roles in `roles/`)
 - Pterodactyl node order matters: start `docker-proxy` first (creates the external `socket` network), then `traefik-kop`, then `wings`. Wings uses the socket proxy via `DOCKER_HOST=tcp://dockerproxy:2375`.
 - Portainer runs on `omoikane` (server) and `dionysus` (agent), but stack files are currently edited manually on hosts/scp; migrate toward git where practical.
 - `pterodactyl-node-1/old/` is archival only.
+- On `oracle-cloud-1`, start order is `docker-proxy` (creates the `socket` network), then `traefik` (creates the `proxy` network), then the remaining stacks.
 
 ## Validation
 

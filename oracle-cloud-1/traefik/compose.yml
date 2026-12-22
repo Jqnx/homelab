@@ -1,0 +1,35 @@
+services:
+  traefik:
+    image: traefik:v3.7.6
+    container_name: traefik
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: Europe/Brussels
+      CF_API_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
+      CF_API_KEY: ${CF_API_KEY:?set CF_API_KEY}
+      TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
+      TRAEFIK_CERTIFICATESRESOLVERS_CLOUDFLARE_ACME_CASERVER: ${ACME_CA_SERVER:-https://acme-v02.api.letsencrypt.org/directory}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./traefik.yml:/traefik.yml:ro
+      - acme:/acme
+    networks:
+      - proxy
+      - socket
+
+volumes:
+  acme:
+
+networks:
+  proxy:
+    name: proxy
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.19.0.0/16
+  socket:
+    external: true

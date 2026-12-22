@@ -1,0 +1,74 @@
+services:
+  postgresql:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: authentik
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD: ${PG_PASS:?set PG_PASS}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    volumes:
+      - database:/var/lib/postgresql/data
+    networks:
+      - internal
+
+  server:
+    image: ghcr.io/goauthentik/server:2026.11.1
+    command: server
+    restart: unless-stopped
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    environment: &authentik-env
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?set AUTHENTIK_SECRET_KEY}
+      AUTHENTIK_POSTGRESQL__HOST: postgresql
+      AUTHENTIK_POSTGRESQL__NAME: authentik
+      AUTHENTIK_POSTGRESQL__USER: authentik
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS:?set PG_PASS}
+      AUTHENTIK_WEB__BASE_URL: https://auth.${DDN:?set DDN}
+    shm_size: 512mb
+    volumes:
+      - data:/data
+    networks:
+      - internal
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.authentik.loadbalancer.server.port=9000
+      - traefik.http.routers.authentik.entrypoints=https
+      - "traefik.http.routers.authentik.rule=Host(`auth.${DDN:?set DDN}`)"
+      - traefik.http.routers.authentik.tls=true
+
+  worker:
+    image: ghcr.io/goauthentik/server:2026.11.1
+    command: worker
+    restart: unless-stopped
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    environment:
+      <<: *authentik-env
+      DOCKER_HOST: tcp://socket-proxy:2375
+    shm_size: 512mb
+    user: root
+    volumes:
+      - data:/data
+    networks:
+      - internal
+      - socket
+
+volumes:
+  data:
+  database:
+
+networks:
+  internal:
+  proxy:
+    external: true
+  socket:
+    external: true
