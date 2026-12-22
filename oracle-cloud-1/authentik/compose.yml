@@ -41,7 +41,7 @@ services:
       - traefik.enable=true
       - traefik.http.services.authentik.loadbalancer.server.port=9000
       - traefik.http.routers.authentik.entrypoints=https
-      - traefik.http.routers.authentik.tls.certresolver=cloudflare
+      - traefik.http.routers.authentik.tls.certresolver=${ACME_RESOLVER:-cloudflare}
       - "traefik.http.routers.authentik.rule=Host(`auth.${DDN:?set DDN}`)"
       - traefik.http.routers.authentik.tls=true
 
