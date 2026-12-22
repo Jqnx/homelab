@@ -1,0 +1,25 @@
+services:
+  kikoeru:
+    container_name: kikoeru
+    image: number17/kikoeru:latest
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Brussels
+    ports:
+      - "8888:8888"
+    volumes:
+      - kikoeru-sqlite:/usr/src/kikoeru/sqlite
+      - kikoeru-covers:/usr/src/kikoeru/covers
+      - kikoeru-config:/usr/src/kikoeru/config
+      - ${VOICE_WORK_DIR:?set VOICE_WORK_DIR}:/usr/src/kikoeru/VoiceWork
+    networks:
+      - proxy
+
+volumes:
+  kikoeru-sqlite:
+  kikoeru-covers:
+  kikoeru-config:
+
+networks:
+  proxy:
+    external: true
