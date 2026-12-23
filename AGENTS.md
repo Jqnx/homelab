@@ -49,7 +49,7 @@ Many running stacks are still maintained directly on the hosts (not yet in git).
 | `apollo` (192.168.50.21)           | `homelab` | `jan`    | shoka, Pterodactyl panel, traefik-kop, socket-proxy                                                                                                                                                                                                              |
 | `pnode1` (192.168.50.22)           | `homelab` | `jan`    | Pterodactyl Wings, traefik-kop, socket-proxy                                                                                                                                                                                                                     |
 | `oracle` (141.144.207.253)         | `cloud`   | `ubuntu` | Old cloud VM; being replaced by `oracle-cloud-1`                                                                                                                                                                                                                 |
-| `oracle-cloud-1` (141.148.233.201) | `cloud`   | `ubuntu` | Remote point for the homelab. Docker is installed; Authentik, ntfy, Gatus, Traefik, and docker-proxy stacks are in the repo but not yet deployed.                                                                                                              |
+| `oracle-cloud-1` (141.148.233.201) | `cloud`   | `ubuntu` | Remote point for the homelab; stacks live under `/home/ubuntu/containers`. Running: Traefik, Authentik (PostgreSQL/server/worker), ntfy, Gatus, socket-proxy. SSH/deploy via Tailscale `100.107.189.52`. |
 
 ## Networking, DNS, and auth
 
@@ -57,8 +57,14 @@ Many running stacks are still maintained directly on the hosts (not yet in git).
 - Public services use `<service>.vanlook.dev` and go through Cloudflare.
 - `<service>.home.vanlook.dev` is LAN-only.
 - Traefik currently runs on `omoikane` (Redis at `192.168.50.3:6379`). Non-`omoikane` hosts publish Traefik labels via `traefik-kop`; `apollo/pterodactyl-panel`, `dionysus`, `aphrodite`, and `pnode1` use this pattern.
-- Forward auth is currently `authelia@file` in Traefik labels. `oracle-cloud-1` is intended to take over auth with Authentik; update labels/docs when that migration happens.
-- Planned remote access: services on `oracle-cloud-1` will be publicly reachable through Traefik + port forwarding; SSH to the VM will go through Tailscale.
+- `omoikane` Traefik forward auth is currently `authelia@file` in its own labels.
+- `oracle-cloud-1` is deployed: Traefik, Authentik (PostgreSQL/server/worker), ntfy, Gatus, and socket-proxy run under `/home/ubuntu/containers/<stack>`. `auth.vanlook.dev`, `ntfy.vanlook.dev`, and `status.vanlook.dev` are publicly routed through Traefik/Cloudflare. SSH/deploy access is over Tailscale (`ubuntu@100.107.189.52`); the Ansible inventory still lists the public IP.
+- `oracle-cloud-1` Traefik uses static `oracle-cloud-1/traefik/traefik.yml` plus dynamic `oracle-cloud-1/traefik/dynamic.yml` via the file provider. Dashboard/API are disabled; INFO and access logs are enabled. The `authentik-forward-auth` middleware calls `http://authentik-server-1:9000/outpost.goauthentik.io/auth/traefik`; protected routers reference `authentik-forward-auth@file`.
+- Authentik forward auth needs a higher-priority router on the protected app host for `Host(...) && PathPrefix(/outpost.goauthentik.io/)` pointing to `authentik@docker` (ntfy uses priority 15 vs the app router's 10). Authentik redirects the browser to `/outpost.goauthentik.io/...` on the protected app's external host, not directly to `auth.vanlook.dev`; without that router the request hits the app or loops through forward auth.
+- Authentik custom blueprints live in `oracle-cloud-1/authentik/blueprints/`, mounted read-only at `/blueprints/custom` in the worker. Use numeric filename prefixes for intended order, but keep dependent entries in one blueprint: worker discovery order is not guaranteed across files. `10-mfa.yaml` enforces TOTP/WebAuthn enrollment on the default authentication flow; `20-ntfy.yaml` creates the ntfy proxy provider/application and assigns the provider to `authentik Embedded Outpost`.
+- Authentik bootstrap (`AUTHENTIK_BOOTSTRAP_EMAIL`, `AUTHENTIK_BOOTSTRAP_PASSWORD_HASH` on the worker) only runs during initial setup. Single-quote the hash in `.env` so Compose does not expand `$` sequences. Changing `.env` later does not update `akadmin`; apply a validated hash to the existing user via `PasswordDevice.set_password_from_hash` (or use a recovery key).
+- ntfy v2.38.4 has no native OIDC/SSO support; Authentik forward auth is its SSO integration. The ntfy provider uses `skip_path_regex: ^/v1/.*` so `/v1/health` remains reachable for Gatus and API clients use ntfy auth. Removing that exception without updating Gatus and ntfy auth will break health checks.
+- Traefik ACME caveat: Cloudflare rejected staging origin certificates with HTTP 526. Existing valid production certificates in the `/acme` volume keep serving even if `caServer` is staging, so changing the config alone does not prove renewal works. Both the repo and current remote `traefik.yml` select staging (`caServer`); switch to production before certificate renewal for Cloudflare-proxied hosts, and archive `/acme/acme.json` before testing staging issuance.
 - Remote Docker hosts use a restricted Docker socket proxy instead of bind-mounting `/var/run/docker.sock` into application containers. On `oracle-cloud-1`, Traefik and Authentik's worker use `DOCKER_HOST=tcp://socket-proxy:2375` over the `socket` network.
 
 ## Ansible
@@ -80,11 +86,13 @@ Run from `ansible/` (`ansible.cfg` points at `inventory.yml`, roles in `roles/`)
 - Provider credentials come from `~/.oci/config` or `OCI_*` environment variables. Required Terraform vars: `tenancy_ocid`, `ssh_public_key`; optional `compartment_ocid` and overrides live in `terraform.tfvars` (gitignored).
 - State is local to the directory (gitignored). Never commit state, plans, or `terraform.tfvars`.
 - OCI free-tier constraints to respect: 2 OCPU / 12 GB A1 total, 200 GB block storage, 10 TB/month egress, home region only, and Oracle can reclaim idle instances. Avoid resizing past free limits or replacing the VM without being asked.
-- The VM currently has Docker installed; the Authentik, ntfy, and Gatus stacks are defined in the repo but not deployed yet.
+- Deployment state on the VM: `/home/ubuntu/containers/<stack>` holds deployed compose files, configs, and `.env` files (mode `600`, not committed). Copy tracked files from this repo with `tar`/`scp`; preserve remote `.env` secrets.
+- `DDN` is set in `/etc/environment`, not in the stack `.env` files. Non-login SSH commands must source it (`set -a; . /etc/environment; set +a`) before `docker compose`, otherwise interpolation can fail or produce empty values.
+- Running stacks: `docker-proxy`, `traefik`, `authentik`, `ntfy`, and `gatus`.
 
 ## Conventions
 
-- Compose services generally use `restart: unless-stopped`, `TZ=Europe/Brussels` (or explicit UTC), and `networks: [proxy]` where applicable. Traefik routing is defined with container labels; `.home.${DDN}` is LAN-only.
+- Compose services generally use `restart: unless-stopped`, `TZ=Europe/Brussels` (or explicit UTC), and `networks: [proxy]` where applicable. Traefik routing is defined with container labels, except shared middleware in `oracle-cloud-1/traefik/dynamic.yml` loaded via the file provider; `.home.${DDN}` is LAN-only.
 - Keep `.env.example` in sync with required variables; all repo comments and docs are in English.
 - Add comments only when absolutely necessary or for very important information (e.g. the host prerequisites in `pterodactyl-node-1/wings/compose.yml`); do not restate obvious configuration.
 - Pterodactyl node order matters: start `docker-proxy` first (creates the external `socket` network), then `traefik-kop`, then `wings`. Wings uses the socket proxy via `DOCKER_HOST=tcp://dockerproxy:2375`.
@@ -97,6 +105,7 @@ Run from `ansible/` (`ansible.cfg` points at `inventory.yml`, roles in `roles/`)
 Use the lightest relevant check before finishing:
 
 - Ansible: `ansible-lint` from `ansible/` when available; `ansible-playbook --syntax-check playbooks/<name>.yml`.
-- Compose: `docker compose config` from the stack directory (with the local `.env` present if needed) — do not print resulting secrets.
+- Compose: `docker compose config` from the stack directory (with the local `.env` present if needed) — do not print resulting secrets. On `oracle-cloud-1`, source `/etc/environment` first (`set -a; . /etc/environment; set +a`) so `${DDN}` resolves.
+- Authentik blueprints: validate with `Importer.from_string(yaml).validate()` via the server's `python /manage.py shell`; validation rolls back and does not mutate the DB. Deploy blueprint changes by copying files under `oracle-cloud-1/authentik/blueprints/` to the worker mount and restarting/waiting for the worker; verify `BlueprintInstance.status` is `successful`.
 - Terraform: from `oracle-cloud-1/`, `terraform fmt -check -diff`, `terraform init -backend=false`, `terraform validate`; run `terraform plan` only when appropriate and never `apply` without asking.
 - There is no application test suite in this repo.
