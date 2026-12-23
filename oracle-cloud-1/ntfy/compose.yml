@@ -25,6 +25,14 @@ services:
       - traefik.http.routers.ntfy.tls.certresolver=cloudflare
       - "traefik.http.routers.ntfy.rule=Host(`ntfy.${DDN:?set DDN}`)"
       - traefik.http.routers.ntfy.tls=true
+      - traefik.http.routers.ntfy.priority=10
+      - traefik.http.routers.ntfy.middlewares=authentik-forward-auth@file
+      - traefik.http.routers.ntfy-authentik.entrypoints=https
+      - traefik.http.routers.ntfy-authentik.tls.certresolver=cloudflare
+      - "traefik.http.routers.ntfy-authentik.rule=Host(`ntfy.${DDN:?set DDN}`) && PathPrefix(`/outpost.goauthentik.io/`)"
+      - traefik.http.routers.ntfy-authentik.tls=true
+      - traefik.http.routers.ntfy-authentik.priority=15
+      - traefik.http.routers.ntfy-authentik.service=authentik@docker
 
 volumes:
   ntfy-data:

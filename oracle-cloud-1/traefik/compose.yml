@@ -13,6 +13,7 @@ services:
       - "443:443"
     volumes:
       - ./traefik.yml:/traefik.yml:ro
+      - ./dynamic.yml:/dynamic.yml:ro
       - acme:/acme
     networks:
       - proxy

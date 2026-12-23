@@ -51,6 +51,9 @@ providers:
     network: proxy
     endpoint: tcp://socket-proxy:2375
     exposedByDefault: false
+  file:
+    filename: /dynamic.yml
+    watch: true
 
 certificatesResolvers:
   cloudflare:
