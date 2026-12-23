@@ -55,12 +55,14 @@ services:
     environment:
       <<: *authentik-env
       DOCKER_HOST: tcp://socket-proxy:2375
+      DDN: ${DDN:?set DDN}
       AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL:?set AUTHENTIK_BOOTSTRAP_EMAIL}
       AUTHENTIK_BOOTSTRAP_PASSWORD_HASH: ${AUTHENTIK_BOOTSTRAP_PASSWORD_HASH:?set AUTHENTIK_BOOTSTRAP_PASSWORD_HASH}
     shm_size: 512mb
     user: root
     volumes:
       - data:/data
+      - ./blueprints:/blueprints/custom:ro
     networks:
       - internal
       - socket
