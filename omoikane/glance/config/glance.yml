@@ -232,7 +232,7 @@ pages:
                 url: https://it-tools.home.vanlook.dev
                 icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/it-tools.png
               - title: Vikunja
-                url: https://vikunja.home.vanlook.dev
+                url: https://todo.vanlook.dev
                 icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vikunja.png
               - title: Wallos
                 url: https://wallos.home.vanlook.dev
