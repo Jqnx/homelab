@@ -28,13 +28,13 @@ Current in-repo compose stacks:
 - `apollo/shoka`
 - `dionysus/kikoeru`
 - `omoikane/glance`
-- `omoikane/vikunja`
 - `oracle-cloud-1/authentik`
 - `oracle-cloud-1/docker-proxy`
 - `oracle-cloud-1/gatus`
 - `oracle-cloud-1/ntfy`
 - `oracle-cloud-1/open-webui`
 - `oracle-cloud-1/traefik`
+- `oracle-cloud-1/vikunja`
 - `pterodactyl-node-1/docker-proxy`
 - `pterodactyl-node-1/traefik-kop`
 - `pterodactyl-node-1/wings`
@@ -49,13 +49,13 @@ Many running stacks are still maintained directly on the hosts (not yet in git).
 | ---------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pve1` (192.168.50.2)              | `proxmox` | `root`   | Proxmox host                                                                                                                                                                                                                                                     |
 | `pve2` (192.168.50.40)             | `proxmox` | `root`   | Proxmox host                                                                                                                                                                                                                                                     |
-| `omoikane` (192.168.50.3)          | `homelab` | `jan`    | Traefik, Authelia (being replaced by `oracle-cloud-1`), Redis, socket-proxy, vikunja, vaultwarden + backup, mealie, fireflyiii, speedtest-tracker, actualbudget, portainer (server), wallos, dozzle, glance, lanraragi, crontab-ui, it-tools, 4× cloudflare-ddns |
+| `omoikane` (192.168.50.3)          | `homelab` | `jan`    | Traefik, Authelia (being replaced by `oracle-cloud-1`), Redis, socket-proxy, vaultwarden + backup, mealie, fireflyiii, speedtest-tracker, actualbudget, portainer (server), wallos, dozzle, glance, lanraragi, crontab-ui, it-tools, 4× cloudflare-ddns |
 | `dionysus` (192.168.50.5)          | `homelab` | `jan`    | calibre, kikoeru, radarr, lidarr, bazarr, sonarr, jellyfin, jellyseerr, jackett, syncthing, portainer (agent), prowlarr, whisparr, 3× qbittorrent, lanraragi, stash, flaresolverr, 2× sabnzbd, traefik-kop, socket-proxy                                         |
 | `aphrodite` (192.168.50.7)         | `homelab` | `jan`    | plex, tautulli, traefik-kop, socket-proxy                                                                                                                                                                                                                        |
 | `apollo` (192.168.50.21)           | `homelab` | `jan`    | shoka, Pterodactyl panel, traefik-kop, socket-proxy                                                                                                                                                                                                              |
 | `pnode1` (192.168.50.22)           | `homelab` | `jan`    | Pterodactyl Wings, traefik-kop, socket-proxy                                                                                                                                                                                                                     |
 | `oracle` (141.144.207.253)         | `cloud`   | `ubuntu` | Old cloud VM; being replaced by `oracle-cloud-1`                                                                                                                                                                                                                 |
-| `oracle-cloud-1` (141.148.233.201) | `cloud`   | `ubuntu` | Remote point for the homelab; stacks live under `/home/ubuntu/containers`. Running: Traefik, Authentik (PostgreSQL/server/worker), Open WebUI, ntfy, Gatus, socket-proxy. SSH/deploy via Tailscale `100.107.189.52`. |
+| `oracle-cloud-1` (141.148.233.201) | `cloud`   | `ubuntu` | Remote point for the homelab; stacks live under `/home/ubuntu/containers`. Running: Traefik, Authentik (PostgreSQL/server/worker), Open WebUI, Vikunja, ntfy, Gatus, socket-proxy. SSH/deploy via Tailscale `100.107.189.52`. |
 
 ## Networking, DNS, and auth
 
@@ -64,11 +64,12 @@ Many running stacks are still maintained directly on the hosts (not yet in git).
 - `<service>.home.vanlook.dev` is LAN-only.
 - Traefik currently runs on `omoikane` (Redis at `192.168.50.3:6379`). Non-`omoikane` hosts publish Traefik labels via `traefik-kop`; `apollo/pterodactyl-panel`, `dionysus`, `aphrodite`, and `pnode1` use this pattern.
 - `omoikane` Traefik forward auth is currently `authelia@file` in its own labels.
-- `oracle-cloud-1` is deployed: Traefik, Authentik (PostgreSQL/server/worker), ntfy, Gatus, and socket-proxy run under `/home/ubuntu/containers/<stack>`. `auth.vanlook.dev`, `ntfy.vanlook.dev`, and `status.vanlook.dev` are publicly routed through Traefik/Cloudflare. SSH/deploy access is over Tailscale (`ubuntu@100.107.189.52`); the Ansible inventory still lists the public IP.
+- `oracle-cloud-1` is deployed: Traefik, Authentik (PostgreSQL/server/worker), Open WebUI, Vikunja, ntfy, Gatus, and socket-proxy run under `/home/ubuntu/containers/<stack>`. `auth.vanlook.dev`, `ai.vanlook.dev`, `todo.vanlook.dev`, `ntfy.vanlook.dev`, and `status.vanlook.dev` are publicly routed through Traefik/Cloudflare. SSH/deploy access is over Tailscale (`ubuntu@100.107.189.52`); the Ansible inventory still lists the public IP.
 - `oracle-cloud-1` Traefik uses static `oracle-cloud-1/traefik/traefik.yml` plus dynamic `oracle-cloud-1/traefik/dynamic.yml` via the file provider. Dashboard/API are disabled; INFO and access logs are enabled. The `authentik-forward-auth` middleware calls `http://authentik-server-1:9000/outpost.goauthentik.io/auth/traefik`; protected routers reference `authentik-forward-auth@file`.
 - Authentik forward auth needs a higher-priority router on the protected app host for `Host(...) && PathPrefix(/outpost.goauthentik.io/)` pointing to `authentik@docker` (ntfy uses priority 15 vs the app router's 10). Authentik redirects the browser to `/outpost.goauthentik.io/...` on the protected app's external host, not directly to `auth.vanlook.dev`; without that router the request hits the app or loops through forward auth.
 - Authentik custom blueprints live in `oracle-cloud-1/authentik/blueprints/`, mounted read-only at `/blueprints/custom` in the worker. Use numeric filename prefixes for intended order, but keep dependent entries in one blueprint: worker discovery order is not guaranteed across files. `10-mfa.yaml` enforces TOTP/WebAuthn enrollment on the default authentication flow; `20-ntfy.yaml` creates the ntfy proxy provider/application and assigns the provider to `authentik Embedded Outpost`; `30-open-webui.yaml` creates the `open-webui` OAuth2/OIDC provider and application; `40-vikunja.yaml` creates the `vikunja` OAuth2/OIDC provider and application.
 - Open WebUI is routed at `https://ai.${DDN}` and uses native Authentik OIDC, not the shared forward-auth middleware. Its provider client ID is `open-webui`; the blueprint does not set `client_secret` (Authentik generates it), so copy the generated secret from Authentik to `OAUTH_CLIENT_SECRET` in `oracle-cloud-1/open-webui/.env`. Redirect URI is `https://ai.${DDN}/oauth/oidc/callback`.
+- Vikunja is routed at `https://todo.vanlook.dev` (LAN alias `vikunja.home.${DDN}`) and uses native Authentik OIDC, not the shared forward-auth middleware. `40-vikunja.yaml` creates provider/client ID `vikunja`; redirect URI is `https://todo.vanlook.dev/auth/openid/authentik`. The generated provider secret belongs in `VIKUNJA_OIDC_CLIENT_SECRET` in `oracle-cloud-1/vikunja/.env`; data uses named volumes `vikunja-files` and `vikunja-db`.
 - Authentik bootstrap (`AUTHENTIK_BOOTSTRAP_EMAIL`, `AUTHENTIK_BOOTSTRAP_PASSWORD_HASH` on the worker) only runs during initial setup. Single-quote the hash in `.env` so Compose does not expand `$` sequences. Changing `.env` later does not update `akadmin`; apply a validated hash to the existing user via `PasswordDevice.set_password_from_hash` (or use a recovery key).
 - ntfy v2.38.4 has no native OIDC/SSO support; Authentik forward auth is its SSO integration. The ntfy provider uses `skip_path_regex: ^/v1/.*` so `/v1/health` remains reachable for Gatus and API clients use ntfy auth. Removing that exception without updating Gatus and ntfy auth will break health checks.
 - Traefik ACME caveat: Cloudflare rejects staging origin certificates with HTTP 526. Keep `caServer` set to production for Cloudflare-proxied hosts; existing valid production certificates in `/acme/acme.json` keep serving even if `caServer` is staging, so changing the config alone does not prove renewal works. New subdomains fail with 526 until a production certificate is issued. Archive `/acme/acme.json` before testing staging issuance.
@@ -95,7 +96,7 @@ Run from `ansible/` (`ansible.cfg` points at `inventory.yml`, roles in `roles/`)
 - OCI free-tier constraints to respect: 2 OCPU / 12 GB A1 total, 200 GB block storage, 10 TB/month egress, home region only, and Oracle can reclaim idle instances. Avoid resizing past free limits or replacing the VM without being asked.
 - Deployment state on the VM: `/home/ubuntu/containers/<stack>` holds deployed compose files, configs, and `.env` files (mode `600`, not committed). Copy tracked files from this repo with `tar`/`scp`; preserve remote `.env` secrets.
 - `DDN` is set in `/etc/environment`, not in the stack `.env` files. Non-login SSH commands must source it (`set -a; . /etc/environment; set +a`) before `docker compose`, otherwise interpolation can fail or produce empty values.
-- Running stacks: `docker-proxy`, `traefik`, `authentik`, `open-webui`, `ntfy`, and `gatus`.
+- Running stacks: `docker-proxy`, `traefik`, `authentik`, `open-webui`, `vikunja`, `ntfy`, and `gatus`.
 
 ## Conventions
 

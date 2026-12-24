@@ -10,6 +10,12 @@ services:
       VIKUNJA_DATABASE_USER: ${DATABASE_USER}
       VIKUNJA_DATABASE_DATABASE: ${DATABASE_DATABASE}
       VIKUNJA_SERVICE_JWTSECRET: ${SERVICE_JWTSECRET}
+      VIKUNJA_AUTH_OPENID_ENABLED: "true"
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_NAME: Authentik
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_AUTHURL: https://auth.${DDN}/application/o/vikunja/
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_CLIENTID: vikunja
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_CLIENTSECRET: ${VIKUNJA_OIDC_CLIENT_SECRET}
+      VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHENTIK_SCOPE: openid email profile
     ports:
       - 3457:3456
     networks:
@@ -27,7 +33,6 @@ services:
       - traefik.http.services.vikunja.loadbalancer.server.port=3456
       - traefik.http.routers.vikunja.entrypoints=https
       - traefik.http.routers.vikunja.rule=Host(`vikunja.home.${DDN}`) || Host(`todo.vanlook.dev`)
-      - traefik.http.routers.vikunja.middlewares=authelia@file
       # watchtower
       - com.centurylinklabs.watchtower.enable=true
 
