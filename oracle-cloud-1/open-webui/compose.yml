@@ -1,0 +1,37 @@
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.14.3
+    container_name: open-webui
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Brussels
+      WEBUI_URL: https://ai.${DDN:?set DDN}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?set WEBUI_SECRET_KEY}
+      WEBUI_AUTH_COOKIE_SECURE: "true"
+      OAUTH_CLIENT_ID: ${OAUTH_CLIENT_ID:?set OAUTH_CLIENT_ID}
+      OAUTH_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:?set OAUTH_CLIENT_SECRET}
+      OAUTH_PROVIDER_NAME: authentik
+      OPENID_PROVIDER_URL: https://auth.${DDN:?set DDN}/application/o/open-webui/.well-known/openid-configuration
+      OPENID_REDIRECT_URI: https://ai.${DDN:?set DDN}/oauth/oidc/callback
+      OAUTH_SCOPES: openid email profile offline_access
+      ENABLE_OAUTH_SIGNUP: "true"
+      ENABLE_LOGIN_FORM: "false"
+      ENABLE_PASSWORD_AUTH: "false"
+    volumes:
+      - open-webui-data:/app/backend/data
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.open-webui.loadbalancer.server.port=8080
+      - traefik.http.routers.open-webui.entrypoints=https
+      - traefik.http.routers.open-webui.tls.certresolver=cloudflare
+      - "traefik.http.routers.open-webui.rule=Host(`ai.${DDN:?set DDN}`)"
+      - traefik.http.routers.open-webui.tls=true
+
+volumes:
+  open-webui-data:
+
+networks:
+  proxy:
+    external: true
