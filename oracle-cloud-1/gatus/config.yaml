@@ -16,3 +16,17 @@ endpoints:
     interval: 1m
     conditions:
       - "[STATUS] == 200"
+
+  - name: vikunja
+    group: tasks
+    url: https://todo.vanlook.dev/api/v1/info
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: open-webui
+    group: ai
+    url: https://ai.vanlook.dev/health
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
