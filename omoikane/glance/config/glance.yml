@@ -225,6 +225,9 @@ pages:
               - title: Documentation
                 url: https://docs.vanlook.dev/
                 icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/tux.png
+              - title: Open WebUI
+                url: https://ai.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/open-webui.png
               - title: IT-Tools
                 url: https://it-tools.home.vanlook.dev
                 icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/it-tools.png
@@ -325,9 +328,9 @@ pages:
               - title: Speedtest
                 url: https://speedtest.home.vanlook.dev/
                 icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/speedtest-tracker.png
-              - title: UptimeKuma
-                url: https://uptime.vanlook.dev/
-                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/uptime-kuma.png
-              - title: Gotify
-                url: https://gotify.vanlook.dev/
-                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gotify.png
+              - title: Gatus
+                url: https://status.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gatus.png
+              - title: ntfy
+                url: https://ntfy.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/ntfy.png
