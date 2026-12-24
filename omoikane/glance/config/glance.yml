@@ -1,0 +1,333 @@
+branding:
+  hide-footer: true
+  logo-text: 🐧
+
+theme:
+  background-color: 240 14 10
+  contrast-multiplier: 1.2
+  primary-color: 51 33 80
+  negative-color: 358 100 68
+  disable-picker: true
+
+pages:
+  - name: Home
+    columns:
+      - size: small
+        widgets:
+          - type: clock
+
+          - type: dns-stats
+            service: adguard
+            url: https://adguard.home.vanlook.dev
+            username: admin
+            password: ${ADGUARD_PASSWORD}
+
+          - type: twitch-channels
+            channels:
+              - Quin69
+              - iiTzTimmy
+              - crouching_tuna
+              - Zizaran
+              - Steelmage
+              - Ruetoo
+              - jungroan
+              - IWDominate
+              - bao
+              - RATIRL
+              - pathofexile
+              - imexile
+              - Ben_
+              - Empyriangaming
+              - ohnePixel
+              - ThePrimeagen
+              - Sanchovies
+              - Shylily
+              - GiantWaffle
+              - RealRanton
+              - spicysushi_poe
+              - YamatoCannon
+              - summit1g
+              - Vienna
+              - Yuzu
+              - Atrioc
+              - rainbolt
+              - zi8gzag
+              - GHOSTIExUwU
+              - Ludwig
+              - CDawg
+              - tytykiller
+              - fubgun
+              - NiceWigg
+              - humzh
+              - Caedrel
+
+      - size: full
+        widgets:
+          - type: bookmarks
+            groups:
+              - title: Important
+                color: 358 100 68
+                links:
+                  - title: Digitap
+                    url: https://learning.ap.be/
+                  - title: Gmail
+                    url: https://mail.google.com/mail/u/1/
+                  - title: Outlook
+                    url: https://outlook.live.com/mail/0/
+                  - title: Github
+                    url: https://github.com/
+                  - title: Cloudflare
+                    url: https://cloudflare.com/
+                  - title: vanlook Docs
+                    url: https://docs.vanlook.dev/
+              - title: Entertainment
+                color: 103 17 50
+                links:
+                  - title: Asura
+                    url: https://asuracomic.com/
+                  - title: MangaFire
+                    url: https://mangafire.to/
+                  - title: YouTube
+                    url: https://youtube.com/
+                  - title: Netflix
+                    url: https://netflix.com/
+                  - title: Prime Video
+                    url: https://www.primevideo.com/
+                  - title: Disney+
+                    url: https://www.disneyplus.com/
+              - title: Games
+                color: 220 54 67
+                links:
+                  - title: PoE Trade
+                    url: https://www.pathofexile.com/trade/search
+                  - title: WealthyExile
+                    url: https://wealthyexile.com/stash
+                  - title: PoExchange
+                    url: https://maxroll.gg/poe/poexchange/networth/tracking
+                  - title: GeoGuessr
+                    url: https://www.geoguessr.com/
+
+          - type: videos
+            channels:
+              - UCUyeluBRhGPCW4rPe_UvBZQ #ThePrimeTime
+              - UC0e3QhIYukixgh5VVpKHH9Q #CodeBullet
+              - UC554eY5jNUfDq3yDOJYirOQ #Destiny
+              - UCLOPC6bOBuiSBAJ16JXLAHg #LastNightOnDestiny
+              - UCOk-gHyjcWZNj3Br4oxwh0A #TechnoTim
+              - UCZNhwA1B5YqiY1nLzmM0ZRg #ChristianLempa
+              - UCsBjURrPoezykLs9EqgamOA #Fireship
+              - UCmEu9Y8nodUV0jvsR9NYLJA #IWDominate
+              - UC7yZ6keOGsvERMp2HaEbbXQ #devaslife
+              - UCHnyfMqiRRG1u-2MsSQLbXA #Veritasium
+              - UC5--wS0Ljbin1TjWQX6eafA #bigboxSWE
+              - UCtHaxi4GTYDpJgMSGy7AeSw #MichaelReeves
+              - UCFhXFikryT4aFcLkLw2LBLA #NileRed
+              - UC3lBXcrKFnFAFkfVk5WuKcQ #KendrickLamar
+              - UCsQBsZJltmLzlsJNG7HevBg #TylerTheCreator
+              - UCcnci5vbpLJ-rh_V9yXwawg #martincitopants
+              - UCo0-VCHchPIG3JtJlIQnFew #DoshDoshington
+              - UCwVevVbti5Uuxj6Mkl5NHRA #LemonadeStand
+              - UCgv4dPk_qZNAbUW9WkuLPSA #Atrioc
+              - UCdBXOyqr8cDshsp7kcKDAkg #BigA
+              - UCxkM67T_Iele-mRVUiBkRqg #JetLag
+              - UC-SrCCzkGq0wmSAuRs7EBFg #Miniminuteman
+              - UC-lHJZR3Gqxm24_Vd_AJ5Yw #PewDiePie
+              - UCXzw-OdotBUcNA9yhuYQBwA #Awesome
+
+          - type: group
+            widgets:
+              - type: reddit
+                subreddit: unixporn
+                show-thumbnails: true
+              - type: reddit
+                subreddit: selfhosted
+                show-thumbnails: true
+              - type: reddit
+                subreddit: homelab
+                show-thumbnails: true
+              - type: reddit
+                subreddit: golang
+                show-thumbnails: true
+
+      - size: small
+        widgets:
+          - type: weather
+            units: metric
+            hour-format: 12h
+            location: Antwerp, Belgium
+
+          - type: markets
+            markets:
+              - symbol: BTC-EUR
+                name: Bitcoin
+                symbol-link: https://www.tradingview.com/symbols/BTCEUR/?exchange=KRAKEN
+              - symbol: ETH-EUR
+                name: Ethereum
+                symbol-link: https://www.tradingview.com/symbols/ETHEUR/?exchange=KRAKEN
+              - symbol: ADA-EUR
+                name: Cardano
+                symbol-link: https://www.tradingview.com/symbols/ADAEUR/?exchange=KRAKEN
+              - symbol: XRP-EUR
+                name: XRP
+                symbol-link: https://www.tradingview.com/symbols/XRPEUR/?exchange=KRAKEN
+              - symbol: SOL-EUR
+                name: Solana
+                symbol-link: https://www.tradingview.com/symbols/SOLEUR/?exchange=KRAKEN
+              - symbol: XLM-EUR
+                name: Stellar
+                symbol-link: https://www.tradingview.com/symbols/XLMEUR/?exchange=KRAKEN
+              - symbol: NVDA
+                name: Nvidia
+              - symbol: AMD
+                name: AMD
+              - symbol: MSFT
+                name: Microsoft
+
+  - name: Homelab
+    columns:
+      - size: full
+        widgets:
+          - type: monitor
+            cache: 30s
+            title: Media
+            sites:
+              - title: Calibre
+                url: https://calibre.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/calibre-web.png
+              - title: Jellyfin
+                url: https://jellyfin.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jellyfin.png
+              - title: Jellyseerr
+                url: https://jellyseerr.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jellyseerr.png
+              - title: LANraragi
+                url: https://lanraragi.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/lanraragi.png
+              - title: Plex
+                url: https://plex.home.vanlook.dev/web/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/plex.png
+              - title: Immich
+                url: https://immich.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/immich.png
+          - type: monitor
+            cache: 30s
+            title: Utilities
+            sites:
+              - title: Mealie
+                url: https://mealie.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/mealie.png
+              - title: Pterodactyl
+                url: https://panel.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pterodactyl.png
+              - title: Vaultwarden
+                url: https://vw.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vaultwarden.png
+              - title: Documentation
+                url: https://docs.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/tux.png
+              - title: IT-Tools
+                url: https://it-tools.home.vanlook.dev
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/it-tools.png
+              - title: Vikunja
+                url: https://vikunja.home.vanlook.dev
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vikunja.png
+              - title: Wallos
+                url: https://wallos.home.vanlook.dev
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/wallos.png
+              - title: HomeAssistant
+                url: https://ha.home.vanlook.dev
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/home-assistant.png
+          - type: monitor
+            cache: 30s
+            title: Media Management
+            sites:
+              - title: Jackett
+                url: https://jackett.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jackett.png
+              - title: Bazarr
+                url: https://bazarr.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/bazarr.png
+              - title: Lidarr
+                url: https://lidarr.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/lidarr.png
+              - title: Prowlarr
+                url: https://prowlarr.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/prowlarr.png
+              - title: qBit - Jellyfin
+                url: https://qbittorrent.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/qbittorrent.png
+              - title: qBit - LANraragi
+                url: https://qbittorrent3.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/qbittorrent.png
+              - title: qBit - Porn
+                url: https://qbittorrent2.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/qbittorrent.png
+              - title: Radarr
+                url: https://radarr.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/radarr.png
+              - title: Readarr
+                url: https://readarr.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/readarr.png
+              - title: SABnzbd - Jellyfin
+                url: https://sabnzbd.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sabnzbd.png
+              - title: SABnzbd - Porn
+                url: https://sabnzbd2.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sabnzbd.png
+              - title: Sonarr
+                url: https://sonarr.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/sonarr.png
+              - title: Stash
+                url: https://stash.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/stash.png
+              - title: Tautulli
+                url: https://tautulli.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/tautulli.png
+              - title: Whisparr
+                url: https://whisparr.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/whisparr.png
+
+      - size: small
+        widgets:
+          - type: monitor
+            cache: 30s
+            title: Administration
+            sites:
+              - title: AdGuard Home
+                url: https://adguard.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/adguard-home.png
+              - title: Crontab-UI
+                url: https://crontab.home.vanlook.dev/
+                icon: https://i.imgur.com/wez3wYA.png
+              - title: Portainer
+                url: https://portainer.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/portainer.png
+              - title: Traefik
+                url: https://traefik.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/traefik.png
+              - title: TrueNAS
+                url: http://192.168.50.11/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/truenas.png
+              - title: Proxmox
+                url: https://proxmox.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/proxmox.png
+              - title: pfSense
+                url: https://192.168.50.1/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/pfsense.png
+                allow-insecure: true
+          - type: monitor
+            cache: 30s
+            title: Monitoring
+            sites:
+              - title: Dozzle
+                url: https://dozzle.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/dozzle.png
+              - title: Speedtest
+                url: https://speedtest.home.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/speedtest-tracker.png
+              - title: UptimeKuma
+                url: https://uptime.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/uptime-kuma.png
+              - title: Gotify
+                url: https://gotify.vanlook.dev/
+                icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gotify.png

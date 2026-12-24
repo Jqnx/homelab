@@ -16,14 +16,18 @@ Guidance for AI agents working in this repository. This is infrastructure/config
 ```
 ansible/                 inventory, group vars, playbooks, pinned roles
 <host>/<stack>/          Docker Compose stack (compose.yml + .env.example)
+<host>/                  Per-server config directory
 oracle-cloud-1/          Terraform and compose stacks for the remote Oracle Cloud VM
 ```
+
+Server directories: `apollo/`, `aphrodite/`, `dionysus/`, `omoikane/`, `oracle-cloud-1/`, and `pterodactyl-node-1/` (`pnode1`).
 
 Current in-repo compose stacks:
 
 - `apollo/pterodactyl-panel`
 - `apollo/shoka`
 - `dionysus/kikoeru`
+- `omoikane/glance`
 - `oracle-cloud-1/authentik`
 - `oracle-cloud-1/docker-proxy`
 - `oracle-cloud-1/gatus`

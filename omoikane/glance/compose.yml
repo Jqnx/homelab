@@ -1,0 +1,30 @@
+---
+services:
+  glance:
+    container_name: glance
+    image: glanceapp/glance
+    volumes:
+      - ./config:/app/config
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - 8090:8080
+    restart: unless-stopped
+    environment:
+      - ADGUARD_PASSWORD=${ADGUARD_PASSWORD}
+      - DDN=${DDN}
+    networks:
+      - proxy
+    labels:
+      # default traefik labels
+      - traefik.enable=true
+      - traefik.http.services.glance.loadbalancer.server.port=8080
+      - traefik.http.routers.glance.entrypoints=https
+      - traefik.http.routers.glance.rule=Host(`dash.home.${DDN}`)
+      - traefik.http.routers.glance.middlewares=authelia@file
+      # watchtower
+      - com.centurylinklabs.watchtower.enable=true
+
+networks:
+  proxy:
+    external: true
