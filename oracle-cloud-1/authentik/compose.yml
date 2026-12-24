@@ -31,6 +31,14 @@ services:
       AUTHENTIK_POSTGRESQL__USER: authentik
       AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS:?set PG_PASS}
       AUTHENTIK_WEB__BASE_URL: https://auth.${DDN:?set DDN}
+      AUTHENTIK_EMAIL__HOST: smtp.resend.com
+      AUTHENTIK_EMAIL__PORT: "465"
+      AUTHENTIK_EMAIL__USERNAME: resend
+      AUTHENTIK_EMAIL__PASSWORD: ${RESEND_API_KEY:?set RESEND_API_KEY}
+      AUTHENTIK_EMAIL__USE_TLS: "false"
+      AUTHENTIK_EMAIL__USE_SSL: "true"
+      AUTHENTIK_EMAIL__TIMEOUT: "10"
+      AUTHENTIK_EMAIL__FROM: ${AUTHENTIK_EMAIL_FROM:?set AUTHENTIK_EMAIL_FROM}
     shm_size: 512mb
     volumes:
       - data:/data
